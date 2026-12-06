@@ -1,0 +1,10 @@
+title: Spherical Cow & Friends
+url: https://bolin8621.itch.io/spherical-cow-friends
+image: ../../assets/images/projects/spherical-cow-friends.png
+imageAlt: Spherical Cow & Friends
+tags: [Game, Puzzle, Physics, Unreal Engine]
+description:
+  - Physics-based puzzle and combat game.
+  - 3 controllable characters with different abilities.
+  - Multiple camera perspectives.
+context: Made for the NUS Game Dev Mentorship Program.

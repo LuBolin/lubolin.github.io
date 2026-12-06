@@ -1,0 +1,10 @@
+title: Fold
+url: /fold/
+image: ../../assets/images/projects/fold.jpg
+imageAlt: Fold puzzle with a folded paper sheet marked with crosses and creases
+tags: [Game, Puzzle, Three.js]
+description:
+  - Two-sided paper folding puzzle.
+  - Fold the paper to hide every cross and keep every star exposed.
+  - 20 puzzles picked from procedurally generated levels, plus a level editor.
+context: Plays in your browser.

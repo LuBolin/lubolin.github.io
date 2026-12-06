@@ -1,0 +1,9 @@
+title: Astronaut
+url: https://bolin8621.itch.io/astronaut
+image: ../../assets/images/projects/astronaut.png
+imageAlt: Astronaut
+tags: [Game, 3D Platformer, Godot]
+description:
+  - 3D platformer in space.
+  - Collect all 4 parts of the rocket and escape the galaxy!
+context: Made for NUSGDG 2024 Summer Game Jam.

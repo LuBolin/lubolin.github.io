@@ -1,0 +1,9 @@
+title: Doodle Days
+url: https://blazechron.itch.io/doodle-days
+image: ../../assets/images/projects/doodle-days.png
+imageAlt: Doodle Days
+tags: [Game, Arcade, Godot]
+description:
+  - Draw circles to fill the board!
+  - Fill 50% of the board to finish the level.
+context: Made for NUS GDG Week 5 Game Jam AY24/25.

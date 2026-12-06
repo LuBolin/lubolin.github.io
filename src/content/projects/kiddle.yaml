@@ -1,0 +1,10 @@
+title: Kiddle
+url: https://kiddle-mu.vercel.app
+image: ../../assets/images/projects/kiddle.jpg
+imageAlt: Kiddle home screen asking which of two historical figures has more children
+tags: [Game, Trivia, TypeScript]
+description:
+  - Daily trivia game. Who has more children?
+  - Compare modern celebrities and figures from East Asian and Western history, with sourced answers.
+  - Daily, Quick and Infinite modes.
+context: Available in English and Chinese. Runs in your browser.
