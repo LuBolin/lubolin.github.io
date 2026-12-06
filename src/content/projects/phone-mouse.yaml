@@ -1,0 +1,10 @@
+title: Phone Mouse
+url: https://lubolin.github.io/phone-mouse/
+image: ../../assets/images/projects/phone-mouse.jpg
+imageAlt: Phone Mouse setup page with buttons to choose computer or phone
+tags: [Tool, Remote Control, JavaScript]
+description:
+  - Use an iPhone as a touchpad for a Windows PC.
+  - Pair the phone and computer with a QR code over the same Wi-Fi.
+  - A small receiver script moves the real desktop cursor.
+context: Runs in your browser, with a PowerShell receiver on the PC.

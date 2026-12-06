@@ -3,62 +3,72 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// Reorder this list to change the order on the My Projects page.
-const projectIds = [
-  'salary-package-comparer',
-  'fold',
-  'kiddle',
-  'dan',
-  'beesness',
-  'drop-the-baby',
-  'portrait-le',
-  'spherical-cow-friends',
-  'wobbly-waddlers',
-  'doodle-days',
-  'unstable-isle',
-  'astronaut',
-  'cave-diver',
-  'quackerman',
-  'monkis-together',
-  'dont-make-eye-contact',
-  'running-man',
+// Reorder these lists to change the order on the My Projects page.
+const sections = [
+  { title: 'Tools', ids: ['salary-package-comparer', 'phone-mouse', 'digest'] },
+  {
+    title: 'Games',
+    ids: [
+      'fold',
+      'kiddle',
+      'dan',
+      'beesness',
+      'drop-the-baby',
+      'portrait-le',
+      'spherical-cow-friends',
+      'wobbly-waddlers',
+      'doodle-days',
+      'unstable-isle',
+      'astronaut',
+      'cave-diver',
+      'quackerman',
+      'monkis-together',
+      'dont-make-eye-contact',
+      'running-man',
+    ],
+  },
 ];
 const allProjects = await getCollection('projects');
 const projectById = new Map(allProjects.map((project) => [project.id, project]));
+const projectIds = sections.flatMap((section) => section.ids);
 if (new Set(projectIds).size !== projectIds.length || projectIds.some((id) => !projectById.has(id))) {
   throw new Error('My Projects list contains a duplicate or unknown project filename');
 }
-const projects = projectIds.map((id) => projectById.get(id)!);
 ---
 
 <BaseLayout title="Projects" description="Games and other projects made by Bloin.">
   <div class="page-shell">
     <h1 class="page-heading">My Projects</h1>
     <p class="page-lede">Games, jam entries, school projects, and other projects.</p>
-    <div class="card-grid">
-      {projects.map(({ data }, index) => (
-        <div class="project-card ridge-card flex min-w-0 flex-col">
-          <a class="flex min-w-0 flex-1 flex-col" href={data.url} target={data.url.startsWith('http') ? '_blank' : undefined} rel={data.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
-            <Image class="aspect-video w-full object-cover" src={data.image} alt={data.imageAlt} widths={[360, 720]} sizes="(max-width: 700px) 100vw, 360px" priority={index === 0} />
-            <div class="flex flex-1 flex-col p-5">
-              <h2 class="m-0 text-2xl leading-tight">{data.title}</h2>
-              <ul class="tag-list my-3">{data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
-              <div class="space-y-2">{data.description.map((paragraph) => <p class="m-0">{paragraph}</p>)}</div>
-              <div class="mt-auto pt-5 text-sm text-muted">
-                {data.context && <p class="m-0">{data.context}</p>}
-                {data.result && <p class="m-0 font-bold text-text">{data.result}</p>}
-              </div>
+    {sections.map((section, sectionIndex) => (
+      <section class="project-section" aria-labelledby={`projects-${section.title.toLowerCase()}`}>
+        <h2 class="project-section__title" id={`projects-${section.title.toLowerCase()}`}>{section.title}</h2>
+        <div class="card-grid">
+          {section.ids.map((id) => projectById.get(id)!).map(({ data }, index) => (
+            <div class="project-card ridge-card flex min-w-0 flex-col">
+              <a class="flex min-w-0 flex-1 flex-col" href={data.url} target={data.url.startsWith('http') ? '_blank' : undefined} rel={data.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                <Image class="aspect-video w-full object-cover" src={data.image} alt={data.imageAlt} widths={[360, 720]} sizes="(max-width: 700px) 100vw, 360px" priority={sectionIndex === 0 && index === 0} />
+                <div class="flex flex-1 flex-col p-5">
+                  <h3 class="m-0 text-2xl leading-tight">{data.title}</h3>
+                  <ul class="tag-list my-3">{data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+                  <div class="space-y-2">{data.description.map((paragraph) => <p class="m-0">{paragraph}</p>)}</div>
+                  <div class="mt-auto pt-5 text-sm text-muted">
+                    {data.context && <p class="m-0">{data.context}</p>}
+                    {data.result && <p class="m-0 font-bold text-text">{data.result}</p>}
+                  </div>
+                </div>
+              </a>
+              {data.links.length > 0 && (
+                <div class="link-chip-row px-5 pb-5">
+                  {data.links.map((link) => (
+                    <a class="link-chip" href={link.url} target={link.url.startsWith('http') ? '_blank' : undefined} rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}>{link.label}</a>
+                  ))}
+                </div>
+              )}
             </div>
-          </a>
-          {data.links.length > 0 && (
-            <div class="link-chip-row px-5 pb-5">
-              {data.links.map((link) => (
-                <a class="link-chip" href={link.url} target={link.url.startsWith('http') ? '_blank' : undefined} rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}>{link.label}</a>
-              ))}
-            </div>
-          )}
+          ))}
         </div>
-      ))}
-    </div>
+      </section>
+    ))}
   </div>
 </BaseLayout>

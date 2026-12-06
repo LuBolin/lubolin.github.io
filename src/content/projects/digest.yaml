@@ -1,0 +1,10 @@
+title: Digest
+url: https://lubolin.github.io/digest/
+image: ../../assets/images/projects/digest.jpg
+imageAlt: Digest page showing a summary entry for a video post
+tags: [Tool, AI, Python]
+description:
+  - Links in, takeaways out.
+  - Paste links to posts and videos. A worker on my PC watches or reads each one.
+  - Each entry gets a verdict, TL;DR, takeaways, tools and quotes.
+context: Supports YouTube, Bilibili, X, Xiaohongshu and any web page.

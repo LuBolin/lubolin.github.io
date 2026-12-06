@@ -32,6 +32,8 @@
 .page-shell { width: min(100% - 2rem, 64rem); margin-inline: auto; padding-block: clamp(2rem, 5vw, 4rem); }
 .page-heading { margin: 0 0 .5rem; font-size: clamp(2.25rem, 6vw, 3.75rem); line-height: 1; letter-spacing: -.035em; }
 .page-lede { max-width: 40rem; margin: 0 0 2rem; color: var(--color-muted); font-size: clamp(1rem, 2vw, 1.15rem); }
+.project-section + .project-section { margin-top: 3rem; }
+.project-section__title { margin: 0 0 1.25rem; color: var(--color-accent); font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.1; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
 .ridge-card { overflow: hidden; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 .4rem 1.5rem color-mix(in srgb, var(--color-primary-dark) 8%, transparent); }
 .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; }
