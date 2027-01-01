@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101615">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:">
+<title>Relay · Agent grid</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./grid.css">
+<script src="./grid.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="wordmark">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="5.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-9m1 15L21 6m1 15 5-9"/></svg>
+      Relay
+    </div>
+    <div id="connection" role="status">Offline</div>
+    <nav id="filters" aria-label="Highlight a status" hidden></nav>
+    <div class="actions">
+      <button class="icon" id="wake" title="Keep screen awake" aria-label="Keep screen awake" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <button class="icon" id="settings" title="Display and sources" aria-label="Display and sources">
+        <svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h10m6 0h2"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>
+      </button>
+    </div>
+  </header>
+  <button type="button" id="alert" aria-live="polite" hidden></button>
+  <section id="pair" class="message">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M8 23V11q0-3 3-3h12m30 0h12q3 0 3 3v12M8 53v12q0 3 3 3h12m30 0h12q3 0 3-3V53"/><g stroke-width="2"><rect x="20" y="20" width="13" height="13" rx="2"/><rect x="43" y="20" width="13" height="13" rx="2"/><rect x="20" y="43" width="13" height="13" rx="2"/><path d="M43 43h6v6h7v7H43v-4m13-9h1"/></g></svg>
+    <div>
+      <h1 id="heading">Scan your PC’s QR code</h1>
+      <p id="instruction">Start Relay on your PC and open Pair.png. Scan it with your phone while both devices are on the same local network.</p>
+      <button id="retry" class="primary" hidden>Reconnect</button>
+    </div>
+  </section>
+  <section id="board" tabindex="0" aria-label="Agent grid" hidden></section>
+  <footer>
+    <span id="summary">Read-only dashboard</span>
+    <span id="hint">WebTransport · Local network</span>
+  </footer>
+</main>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+  <div class="drawerHead">
+    <div><div id="eyebrow"></div><h2 id="drawerTitle">Display</h2></div>
+    <button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div id="details"></div>
+  <section id="prefs" hidden>
+    <label><span>Show recent completions</span><input type="checkbox" id="recent" checked></label>
+    <label><span>Show idle sessions</span><input type="checkbox" id="idle" checked></label>
+    <label><span>Compact tiles</span><input type="checkbox" id="compact"></label>
+    <h3>Sources</h3>
+    <div id="sources"></div>
+    <p id="freshness"></p>
+    <p>Codex shows open turns as working, including some approval waits. Claude Code uses its local session status. Recent replies stay for up to two hours, subagents for 15 minutes.</p>
+    <button id="disconnect" class="secondary" hidden>Disconnect this screen</button>
+  </section>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>
