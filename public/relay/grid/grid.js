@@ -328,9 +328,10 @@ for(const key of prefs){
   };
 }
 const full=$('fullscreen');
+const isIPhone=/\biPhone\b/i.test(navigator.userAgent) || navigator.platform==='iPhone';
 function updateFullscreen(){
   const active=!!document.fullscreenElement;
-  full.hidden=device.installed && !active;
+  full.hidden=isIPhone || (device.installed && !active);
   full.title=active?'Exit full screen':'Hide browser toolbar';
   full.setAttribute('aria-label',full.title);
   full.setAttribute('aria-pressed',String(active));
@@ -343,7 +344,6 @@ full.onclick=async()=>{
       return;
     }
   }catch{}
-  // Safari for iPhone keeps this command in its own Page Menu.
   $('browserHelp').showModal();
 };
 document.addEventListener('fullscreenchange',updateFullscreen);
