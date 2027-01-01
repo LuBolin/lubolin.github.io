@@ -35,7 +35,7 @@
     el('title').innerHTML = 'Your agents,<br><em>on your phone.</em>';
     el('description').textContent = 'Start Relay on your PC to open a fresh pairing code here.';
     el('address').textContent = el('expires').textContent = '';
-    message(expired ? 'Session expired' : 'Code unavailable', 'Run Relay.exe again or press Enter in the Relay window for a new code.');
+    message(expired ? 'Session expired' : 'Code unavailable', 'Run Relay.exe again or choose Show QR code from its tray icon.');
   }
 
   function checkTime() {
@@ -57,7 +57,7 @@
       el('hide').textContent = 'Hide code';
       el('announce').textContent = 'Your pairing code is ready to scan.';
     } catch {
-      message('Can’t draw the QR', 'Open the backup Pair.png shown in the Relay window.');
+      message('Can’t draw the QR', 'Open %LOCALAPPDATA%\\Relay Grid\\pairing\\Pair.png on this PC.');
     }
     checkTime();
   }
@@ -123,7 +123,7 @@
     } catch { /* The newly opened tab works without storage. */ }
     waitingTimer = setTimeout(() => {
       if (channel) channel.close();
-      message('Already running?', 'Press Enter in the Relay window to reopen your QR in a new tab.');
+      message('Already running?', 'Click Relay in the Windows system tray and choose Show QR code.');
     }, 10*minute);
   }
 
