@@ -6,22 +6,31 @@
 <meta name="theme-color" content="#101615">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Relay">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Relay · Agent grid</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="./grid.css?v=2">
-<script src="./grid.js?v=2" defer></script>
+<link rel="icon" href="./relay-192.png">
+<link rel="apple-touch-icon" href="./relay-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./grid.css?v=3">
+<script src="./device.js?v=3" defer></script>
+<script src="./grid.js?v=3" defer></script>
 </head>
 <body>
 <main>
   <header>
     <div class="wordmark">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="5.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-9m1 15L21 6m1 15 5-9"/></svg>
-      Relay
+      <span>Relay</span>
     </div>
     <div id="connection" role="status">Offline</div>
     <nav id="filters" aria-label="Highlight a status" hidden></nav>
     <div class="actions">
+      <button class="icon" id="hide" title="Hide toolbar" aria-label="Hide toolbar" hidden>
+        <svg viewBox="0 0 24 24"><path d="M4 5h16m-14 11 6-6 6 6"/></svg>
+      </button>
       <button class="icon" id="wake" title="Keep screen awake" aria-label="Keep screen awake" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
       </button>
@@ -35,8 +44,13 @@
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M8 23V11q0-3 3-3h12m30 0h12q3 0 3 3v12M8 53v12q0 3 3 3h12m30 0h12q3 0 3-3V53"/><g stroke-width="2"><rect x="20" y="20" width="13" height="13" rx="2"/><rect x="43" y="20" width="13" height="13" rx="2"/><rect x="20" y="43" width="13" height="13" rx="2"/><path d="M43 43h6v6h7v7H43v-4m13-9h1"/></g></svg>
     <div>
       <h1 id="heading">Scan your PC’s QR code</h1>
-      <p id="instruction">Scan Pair.png with your iPhone Camera. If the scanner opened Safari without pairing, copy the private link from Relay’s display settings in the scanner and paste it into Safari.</p>
+      <p id="instruction">Scan Pair.png with your iPhone Camera, or paste the private link from Relay’s display settings on a paired screen.</p>
       <button id="retry" class="primary" hidden>Reconnect</button>
+      <div id="linkEntry">
+        <input id="privateLink" type="password" autocomplete="off" spellcheck="false" maxlength="512" aria-label="Private Relay link" placeholder="Paste private link">
+        <button id="pairLink" class="primary">Pair</button>
+      </div>
+      <p id="linkError" role="alert" hidden></p>
     </div>
   </section>
   <section id="board" tabindex="0" aria-label="Agent grid" hidden></section>
@@ -52,12 +66,19 @@
   </div>
   <div id="details"></div>
   <section id="prefs" hidden>
+    <div class="sizing">
+      <div><label for="scale">UI size</label><output id="percent" for="scale">100%</output><button id="resetScale">Reset</button></div>
+      <input id="scale" type="range" min="70" max="150" step="5" value="100" aria-label="UI size">
+    </div>
+    <label><span>Show subagents</span><input type="checkbox" id="subagents"></label>
+    <label><span>Show background tasks</span><input type="checkbox" id="background" checked></label>
     <label><span>Show recent completions</span><input type="checkbox" id="recent" checked></label>
     <label><span>Show idle sessions</span><input type="checkbox" id="idle" checked></label>
     <label><span>Compact tiles</span><input type="checkbox" id="compact"></label>
+    <h3>Home Screen</h3>
+    <p id="memory" role="status"></p>
     <div id="handoff" hidden>
-      <h3>Open on this phone</h3>
-      <p>Use Open in Safari in the scanner, or copy the link below and paste it into Safari. Keep it private. Anyone on your network with the link can see chat titles until Relay stops.</p>
+      <p>Keep the link private. Anyone on your local network with the current link can register a screen for future sessions.</p>
       <button id="copy" class="secondary">Copy private link</button>
       <input id="manual" readonly aria-label="Private pairing link" hidden>
       <p id="copyStatus" role="status" hidden></p>

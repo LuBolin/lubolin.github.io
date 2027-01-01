@@ -1,0 +1,14 @@
+{
+  "name": "Relay Grid",
+  "short_name": "Relay",
+  "id": "/relay/grid/",
+  "scope": "/relay/grid/",
+  "display": "standalone",
+  "background_color": "#101615",
+  "theme_color": "#101615",
+  "icons": [
+    { "src": "relay-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "relay-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "relay-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -147,3 +147,54 @@ h3{margin:20px 0 6px}
  footer{min-height:19px;padding-top:6px;font-size:10px}
 }
 @media(max-height:300px){footer{display:none}}
+main{zoom:var(--zoom,1);height:calc(100dvh / var(--zoom,1));min-height:0;container-type:inline-size}
+#board{min-height:0}
+.clean header,.clean footer{display:none}
+.restore{font-size:13px;padding:0;min-height:34px;color:var(--green);border-radius:0}
+.restore:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+[data-link=lost] .restore,#linkError{color:#ffd089}
+.empty .restore{margin:0 auto 14px;position:static}
+.sizing{padding-top:6px;border-bottom:1px solid var(--edge)}
+.sizing div,#linkEntry{display:flex;align-items:center;gap:12px}
+.sizing label{min-height:40px;border:0}
+#resetScale{margin-left:auto;color:var(--green);min-height:44px;padding:0 3px 0 14px}
+#percent{font:600 14px var(--mono);color:var(--green)}
+#scale{margin:0;width:100%;height:38px;touch-action:pan-y}
+#linkEntry{margin-top:16px}
+#privateLink{min-width:0;flex:1;width:100%;font-size:16px;height:46px;padding:0 12px;background:var(--card);border:1px solid #41534d;border-radius:12px;cursor:text}
+#pairLink{margin:0}
+.message{min-height:0;justify-content:safe center;align-items:safe center}
+.message>div{min-width:0;max-width:100%}
+#toast{white-space:normal;text-align:center;width:max-content}
+dialog:has(#prefs[hidden]){zoom:var(--zoom);max-width:calc((100vw - 26px) / var(--zoom));max-height:calc(92dvh / var(--zoom))}
+@container (max-width:805px){
+ header{gap:6px}
+ .filter{padding-inline:4px;font-size:12px;gap:4px}
+}
+@container (max-width:720px){
+ .filter{flex-direction:column;line-height:1.15;gap:1px;font-size:11px;min-width:0;flex:1;padding:0 3px}
+ .filter b{color:var(--hue);line-height:1.4}
+ .filter:before{display:none}
+}
+@container (max-width:580px){
+ .wordmark span{display:none}
+ .message svg{width:54px;height:54px}
+}
+@container (max-width:485px){
+ header{flex-wrap:wrap;gap:0 7px}
+ .wordmark span{display:inline}
+ nav{order:4;flex:1 1 100%;justify-content:space-between}
+ .message{flex-direction:column;text-align:center;gap:12px}
+ footer{flex-wrap:wrap}
+}
+@container (max-width:305px){
+ .wordmark span,#hint{display:none}
+ .filter{font-size:10px}
+ .icon{width:38px}
+ .message{padding-inline:0}
+}
+@container (max-width:235px){
+ .wordmark{display:none}
+ .filter{font-size:9px}
+}
+@media(max-height:430px){.message svg{display:none}.message{gap:0}.message>div{padding-block:8px}.message h1{font-size:23px}}

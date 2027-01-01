@@ -13,7 +13,8 @@ const paths = {
 };
 const portrait = matchMedia('(max-width:585px),(orientation:portrait)');
 const state = {snapshot:null,projects:[],filter:'',selection:null,link:null,received:0,mode:'offline'};
-const prefs = ['recent','idle','compact'];
+const prefs = ['recent','idle','compact','subagents','background'];
+const kindNames = {subagent:'Subagent',background:'Background'};
 let wake = null, wantWake = false, toastTimeout;
 const node = (tag,cls,text) => {
   const el = document.createElement(tag);
@@ -81,7 +82,8 @@ for(const key of Object.keys(names)){
 }
 function visibleAgents() {
   return state.snapshot.agents.filter(a=>(a.status!=='done'||$('recent').checked) &&
-    (a.status!=='idle'||$('idle').checked));
+    (a.status!=='idle'||$('idle').checked) && (a.kind!=='subagent'||$('subagents').checked) &&
+    (a.kind!=='background'||$('background').checked));
 }
 function cell(project,provider,agents,compact){
   if(!agents.length) return node('div','slot','·');
@@ -151,7 +153,7 @@ function render(force=false) {
   const columns=swapped?providers:projects, rows=swapped?projects:providers;
   const min=compact?(swapped?94:78):116;
   // Keep tap targets and keyboard focus intact across unchanged polls.
-  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label]).sort()]);
+  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label,a.kind]).sort()]);
   if(layout===lastLayout&&!force)return;
   lastLayout=layout;
   const focus=document.activeElement?.dataset.key;
@@ -162,14 +164,15 @@ function render(force=false) {
   if(!agents.length) {
     const empty=node('div','empty');
     empty.append(node('b','',snap.agents.length?'No matching sessions':'No recent sessions'),
-      node('span','',snap.agents.length?'Turn on idle sessions or recent completions in Display.':failed.length?'Open Display to check the sources.':'Start a task on your PC. Relay checks every three seconds.'));
+      node('span','',snap.agents.length?'Check the filters in Display.':failed.length?'Open Display to check the sources.':'Start a task on your PC. Relay checks every three seconds.'));
+    if(clean)empty.prepend(showButton());
     board.replaceChildren(empty);
     return;
   }
   board.style.setProperty('--cols',columns.length);
   board.style.setProperty('--rows',rows.length);
   board.style.setProperty('--min',min+'px');
-  const corner=node('div','corner',swapped?'Project':'Tool');
+  const corner=clean?showButton():node('div','corner',swapped?'Project':'Tool');
   grid.append(corner);
   for(const col of columns) {
     const header=node('div','col');
@@ -204,16 +207,19 @@ function updateDetails() {
   if(!state.selection) {
     $('eyebrow').textContent='Relay';
     $('drawerTitle').textContent='Display & sources';
+    const visible=snap?visibleAgents():[];
     const lines=(snap?.providers||[]).map(p=>{
       const row=node('div','source'), count=snap.agents.filter(a=>a.provider===p.name).length;
+      const shown=visible.filter(a=>a.provider===p.name).length;
       row.append(node('span','',p.name==='Claude'?'Claude Code':p.name),
-        node('b',!p.ok?'error':state.mode==='live'?'done':'idle',!p.ok?'Check source':count+' session'+(count===1?'':'s')));
+        node('b',!p.ok?'error':state.mode==='live'?'done':'idle',!p.ok?'Check source':shown+' of '+count+' shown'));
       return row;
     });
     $('sources').replaceChildren(...lines);
     $('freshness').textContent=snap?'Last update '+new Date(snap.time).toLocaleTimeString()+' · '+(state.mode==='live'?'Live':'Offline'):'Waiting for your PC.';
     $('disconnect').hidden=!code;
-    $('handoff').hidden=!code;
+    $('handoff').hidden=!code?.token || !state.link?.paired;
+    $('disconnect').textContent=device.installed?'Forget this PC':'Disconnect this screen';
     return;
   }
   const {project,provider}=state.selection;
@@ -223,7 +229,8 @@ function updateDetails() {
   $('drawerTitle').textContent=project;
   const items=matches.map(a=>{
     const row=node('div','listItem'), text=node('div','text');
-    text.append(node('b','',a.label),node('small','',a.activity));
+    const kind=kindNames[a.kind];
+    text.append(node('b','',a.label),node('small','',kind?kind+' · '+a.activity:a.activity));
     const status=node('aside',a.status,names[a.status]);
     status.append(node('time','',elapsed(a)));
     row.append(lamp(a.status),text,status);
@@ -245,16 +252,16 @@ drawer.addEventListener('close',()=>{
   $('manual').hidden=$('copyStatus').hidden=true;
 });
 $('copy').onclick=async()=>{
-  if(!code)return;
+  if(!code?.token)return;
   const privateLink=location.origin+location.pathname+location.search+'#'+initial;
   try{
     await navigator.clipboard.writeText(privateLink);
-    $('copyStatus').textContent='Copied. Paste into Safari’s address bar.';
+    $('copyStatus').textContent='Copied. Paste into Safari or the Home Screen app.';
   }catch{
     $('manual').value=privateLink;
     $('manual').hidden=false;
     $('manual').select();
-    $('copyStatus').textContent='Copy the selected link and paste it into Safari.';
+    $('copyStatus').textContent='Copy the selected link and paste it into Safari or the Home Screen app.';
   }
   $('copyStatus').hidden=false;
 };
@@ -270,6 +277,36 @@ for(const key of prefs){
     render(true);
   };
 }
+let clean=false;
+function setToolbar(hidden){
+  clean=hidden;
+  document.body.classList.toggle('clean',hidden && !!state.snapshot);
+  state.filter='';
+  try{localStorage.setItem('relay.grid.clean',hidden)}catch{}
+  render(true);
+}
+function showButton(){
+  const btn=node('button','corner restore','Toolbar');
+  btn.setAttribute('aria-label','Show toolbar');
+  btn.onclick=()=>{setToolbar(false);$('hide').focus({preventScroll:true})};
+  return btn;
+}
+$('hide').onclick=()=>{setToolbar(true);board.querySelector('.restore')?.focus({preventScroll:true})};
+const scale=$('scale');
+function resizeUI(){
+  const size=scale.valueAsNumber;
+  $('percent').textContent=size+'%';
+  scale.setAttribute('aria-valuetext',size+' percent');
+  document.documentElement.style.setProperty('--zoom',size/100);
+  try{localStorage.setItem('relay.grid.scale',size)}catch{}
+}
+try{
+  clean=localStorage.getItem('relay.grid.clean')==='true';
+  scale.value=localStorage.getItem('relay.grid.scale')||'100';
+}catch{}
+scale.oninput=resizeUI;
+$('resetScale').onclick=()=>{scale.value='100';resizeUI()};
+resizeUI();
 window.addEventListener('resize',()=>render(true));
 function warn(text){
   $('alert').textContent=text;
@@ -300,16 +337,11 @@ $('wake').onclick=async()=>{
   if(wantWake)await keepAwake();
   else{await wake?.release();notify('Using normal screen timeout')}
 };
-function parseCode(value) {
-  const parts = /^(\d{1,3}(?:\.\d{1,3}){3}):4433\/([\w-]{43})\/([\w-]{32})$/.exec(value);
-  if(!parts)return null;
-  const ip=parts[1].split('.').map(Number), [a,b]=ip;
-  if(ip.join('.')!==parts[1]||ip.some(n=>n>255)||
-     !(a===10 || a===172&&b>=16&&b<=31 || a===192&&b===168))return null;
-  const hash=atob(parts[2].replace(/-/g,'+').replace(/_/g,'/')+'=');
-  return {host:parts[1],pin:Uint8Array.from(hash,ch=>ch.charCodeAt(0)),token:parts[3]};
-}
-let code=parseCode(initial),retryTimer,attempt=0;
+
+let code=null,retryTimer,attempt=0;
+const installed=device.installed;
+$('memory').textContent=installed?'Pair once to remember this PC on this device.':
+  'In Safari, use Share → Add to Home Screen and leave Open as Web App on. If the app needs pairing, paste the private link there once.';
 function message(heading,instruction,retry=false) {
   $('heading').textContent=heading;
   $('instruction').textContent=instruction;
@@ -326,23 +358,43 @@ function fail(link,reason) {
   if(state.link!==link)return;
   closeLink();
   mode('lost','Offline');
-  const retry=attempt++<4;
-  const text=reason+(retry?' · Reconnecting…':' · Tap to reconnect');
-  if(!state.snapshot)message('Connection lost',text+'. Check Wi-Fi and scan the latest code if Relay restarted.',true);
+  const text=reason+' · Reconnecting…';
+  if(!state.snapshot)message('Waiting for your PC',text+' Check Wi-Fi and make sure Relay is running. For a new pairing, paste the current private link.',true);
   else {
     warn('Showing last known states. '+text);
     $('hint').textContent='Last known states';
-    if(drawer.open)updateDetails();
   }
-  if(retry)retryTimer=setTimeout(connect,Math.min(12000,1200*2**attempt));
+  if(drawer.open)updateDetails();
+  if(!document.hidden)retryTimer=setTimeout(connect,Math.min(20000,1200*2**Math.min(++attempt,5)));
 }
 function watch(link,ms) {
   clearTimeout(link.watchdog);
   link.watchdog=setTimeout(()=>fail(link,'No reply from PC'),ms);
 }
-function data(link,line) {
-  if(line==='READY'){link.paired=true;watch(link,12000);return}
-  if(!link.paired)throw new Error('Unexpected handshake');
+async function data(link,line) {
+  if(!link.paired){
+    await device.handshake(link,code,line);
+    if(!link.paired || state.link!==link)return;
+    watch(link,12000);
+    if(link.trusted){
+      code=link.trusted;
+      try{
+        await device.record(code);
+        if(state.link!==link)return;
+        $('memory').textContent='PC remembered. Open Relay on the same local network to reconnect automatically.';
+        if(!link.resuming)notify('PC remembered on this device');
+        history.replaceState(null,'',location.pathname+location.search);
+        initial='';
+      }catch{
+        $('memory').textContent='Could not save this PC. Allow local storage for automatic reconnect.';
+        notify('Could not save pairing');
+      }
+    }else if(installed){
+      $('memory').textContent='Temporary link only. This device could not save a signing key.';
+      notify('Temporary connection');
+    }
+    return;
+  }
   watch(link,13000);
   state.received=Date.now();
   if(line==='STALE') {
@@ -357,16 +409,17 @@ function data(link,line) {
   state.snapshot=snap;
   mode('live','Live');
   $('pair').hidden=true;
-  board.hidden=$('filters').hidden=false;
+  $('hide').hidden=board.hidden=$('filters').hidden=false;
+  document.body.classList.toggle('clean',clean);
   render();
 }
 async function connect(){
-  if(!code||state.link)return;
+  if(!code||state.link||document.hidden)return;
   clearTimeout(retryTimer);
-  const link=state.link={};
+  const link=state.link={started:Date.now()};
   if(!state.snapshot){
-    mode('busy','Pairing');
-    message('Connecting to your PC','Allow local network access if prompted.');
+    mode('busy',code.privateKey?'Syncing':'Pairing');
+    if(!attempt)message('Connecting to your PC','Allow local network access if prompted.');
   } else {
     mode('lost','Syncing');
     warn('Reconnecting to your PC. Showing last known states.');
@@ -374,16 +427,14 @@ async function connect(){
   watch(link,15000);
   try{
     const transport=link.transport=new WebTransport('https://'+code.host+':4433/relay',{
-      serverCertificateHashes:[{algorithm:'sha-256',value:code.pin.buffer}]
+      serverCertificateHashes:code.pins.map(pin=>({algorithm:'sha-256',value:device.decode(pin).buffer}))
     });
     transport.closed.then(()=>fail(link,'Link closed'),()=>fail(link,'Network error'));
     await transport.ready;
     if(state.link!==link)return;
     const stream=await transport.createBidirectionalStream();
     if(state.link!==link)return;
-    const writer=stream.writable.getWriter();
-    await writer.write(new TextEncoder().encode('PAIR '+code.token+'\n'));
-    writer.releaseLock();
+    await device.begin(link,code,stream.writable.getWriter());
     const reader=stream.readable.getReader(),decoder=new TextDecoder();
     let buffer='';
     while(state.link===link){
@@ -393,34 +444,80 @@ async function connect(){
       buffer+=decoder.decode(value,{stream:true});
       const lines=buffer.split('\n');
       buffer=lines.pop();
-      for(const line of lines)data(link,line);
+      for(const line of lines){
+        if(state.link!==link)return;
+        await data(link,line);
+      }
       if(buffer.length>2097152)throw new Error('Frame too large');
     }
   }catch{fail(link,link.paired?'Feed error':'Pairing failed')}
 }
 function retryNow(){if(!state.link&&code){attempt=0;connect()}}
-$('retry').onclick=retryNow;
-$('alert').onclick=retryNow;
-window.addEventListener('online',retryNow);
-document.addEventListener('visibilitychange',()=>{
+$('retry').onclick=$('alert').onclick=retryNow;
+function resume(){
   if(document.hidden)return;
-  if(state.link&&state.received&&Date.now()-state.received>12000)closeLink();
+  if(state.link && Date.now()-Math.max(state.link.started,state.received)>12000)closeLink();
   retryNow();
   keepAwake();
-});
-$('disconnect').onclick=()=>{
+}
+window.addEventListener('online',resume);
+window.addEventListener('pageshow',resume);
+document.addEventListener('visibilitychange',resume);
+$('disconnect').onclick=async()=>{
   closeLink();code=null;initial='';state.snapshot=null;wantWake=false;wake?.release();
   history.replaceState(null,'',location.pathname+location.search);
+  if(installed){
+    // Ignore a saved Home Screen launch fragment after an explicit reset.
+    try{await device.record({forgotten:true})}catch{
+      document.body.classList.remove('clean');
+      board.replaceChildren();
+      board.hidden=$('hide').hidden=$('filters').hidden=true;
+      $('pair').hidden=false;
+      mode('offline','Offline');
+      message('Screen disconnected','Clear Relay website data or revoke devices on the PC to remove the saved pairing.');
+      $('memory').textContent='Could not forget this PC. Clear Relay website data or revoke devices on the PC.';
+      return;
+    }
+  }
   location.reload();
 };
-// Safari may reuse an existing grid tab. A fragment-only navigation doesn't
-// re-run the page, so restart with the new URL and discard the previous state.
-window.addEventListener('hashchange',()=>{
-  if(location.hash.slice(1)!==initial)location.reload();
-});
-if(initial&&!code)history.replaceState(null,'',location.pathname+location.search);
-if(!window.isSecureContext||!window.WebTransport){
-  message('WebTransport required','Open the QR link in Safari on iOS 26.4 or later, or a browser with compatible WebTransport support.');
-} else if(initial&&!code) {
-  message('Invalid pairing code','Scan Pair.png from the latest Relay session.');
-} else if(code)connect();
+$('pairLink').onclick=()=>{
+  const fragment=device.parseLink($('privateLink').value.trim());
+  $('privateLink').value='';
+  $('linkError').hidden=!!fragment;
+  if(!fragment){$('linkError').textContent='Paste the complete private link from Relay’s display settings.';return}
+  closeLink();
+  initial=fragment;
+  if(!installed)history.replaceState(null,'',location.pathname+location.search+'#'+initial);
+  code=device.parse(initial);
+  retryNow();
+};
+$('privateLink').onkeydown=e=>{if(e.key==='Enter')$('pairLink').click()};
+// Safari may reuse an existing tab for a fragment-only navigation.
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==initial)location.reload()});
+async function start(){
+  if(!window.isSecureContext||!window.WebTransport){
+    $('linkEntry').hidden=true;
+    message('WebTransport required','Open the QR link in Safari on iOS 26.4 or later, or a browser with compatible WebTransport support.');
+    return;
+  }
+  const qr=device.parse(initial);
+  if(installed){
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    message('Connect your PC','In Safari, open the current QR link. Tap the sliders, choose Copy private link and paste it here once.');
+    let saved;
+    try{saved=await device.record()}catch{}
+    if(code)return;
+    if(saved?.privateKey){
+      code=saved;
+      $('memory').textContent='PC remembered. Reconnecting on your local network.';
+    }else if(!saved?.forgotten)code=qr;
+    if(saved || !qr){initial='';history.replaceState(null,'',location.pathname+location.search)}
+  }else code=qr;
+  if(initial&&!code){
+    history.replaceState(null,'',location.pathname+location.search);
+    message('Invalid pairing code','Scan Pair.png from the latest Relay session.');
+  }
+  if(code)connect();
+}
+start();
