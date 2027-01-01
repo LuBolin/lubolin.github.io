@@ -35,8 +35,8 @@
       <h1 id="title">Your agents,<br><em>on your phone.</em></h1>
       <p class="description" id="description">See what Codex and Claude Code are doing in real time. Tap a supported chat to open it on your PC.</p>
       <div id="get">
-        <a class="cta" id="download" download="Relay.exe" href="https://github.com/LuBolin/lubolin.github.io/releases/download/relay-v1.0.0/Relay.exe"><svg><use href="#windows"/></svg>Download for Windows<svg class="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></a>
-        <p class="version">Windows 10 / 11 · x64 · v1.0.0 · <a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.0.0">Release notes</a></p>
+        <a class="cta" id="download" download="Relay.exe" href="https://github.com/LuBolin/lubolin.github.io/releases/download/relay-v1.0.1/Relay.exe"><svg><use href="#windows"/></svg>Download for Windows<svg class="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></a>
+        <p class="version">Windows 10 / 11 · x64 · v1.0.1 · <a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.0.1">Release notes</a></p>
         <p id="phoneHint" hidden>Open this page on your Windows PC first. Then scan its code with your phone’s camera.</p>
       </div>
       <div id="running" hidden>
@@ -83,6 +83,7 @@
     <div>
       <details><summary>Where is the QR code?</summary><p>When Relay starts, it opens this page in your default browser with your private QR. The code hides after five minutes. Select Show code to reveal it again. If you closed the tab, press Enter in the Relay window. You can also open the backup Pair.png at the path printed in that window. Reloading this page clears the code.</p></details>
       <details><summary>What do I need?</summary><p>Use a Windows 10 or 11 x64 PC and a phone with a WebTransport-capable browser. On iPhone, use Safari on iOS 26.4 or later. The PC can use Ethernet or Wi-Fi. No separate Node.js installation or Relay login is required.</p><p>Relay.exe is unsigned, so Windows may show a warning. Check its SHA-256 against the release notes. If your organization blocks unsigned software, contact your administrator.</p></details>
+      <details><summary>How do I add Relay to Start?</summary><p>Keep Relay.exe in a folder you plan to use. Right-click it and choose Pin to Start. The logo is built into the app. Windows Terminal 1.24 and later can also use the logo for new Relay tabs after the first run. If you see the old icon, close Terminal when your work is saved and open Relay from Start again.</p></details>
       <details><summary>Why does Windows ask for permission?</summary><p>Choosing Yes requests a temporary Windows Firewall rule limited to this app, the selected adapter, its local subnet and UDP 4433. Windows asks for administrator approval for the firewall helper. Relay runs under your account. Close Relay to stop sharing, or let the session expire after 12 hours.</p></details>
       <details><summary>Why can’t my phone connect?</summary><p>Allow local network access if prompted. Make sure the phone can reach the PC on the same subnet. Guest Wi-Fi, network isolation and VPNs may block this. To select a different adapter, run <code>Relay.exe -ip YOUR_LAN_IP</code> from a terminal. Only one Relay can use an address at a time.</p></details>
       <details><summary>Can I use an iPhone Home Screen icon?</summary><p>Open the scanned link in Safari and choose Share → Add to Home Screen. Leave Open as Web App on. If the app asks for pairing, copy the private link from the sliders in the paired browser tab and paste it into the app once. Reopen Relay on your PC after each session expires.</p></details>
@@ -90,6 +91,6 @@
     </div>
   </section>
 </main>
-<footer class="bar wrap"><span>Relay for Windows</span><a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.0.0">Downloads &amp; checksums ↗</a></footer>
+<footer class="bar wrap"><span>Relay for Windows</span><a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.0.1">Downloads &amp; checksums ↗</a></footer>
 </body>
 </html>
