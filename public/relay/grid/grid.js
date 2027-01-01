@@ -85,41 +85,84 @@ function visibleAgents() {
     (a.status!=='idle'||$('idle').checked) && (a.kind!=='subagent'||$('subagents').checked) &&
     (a.kind!=='background'||$('background').checked));
 }
+function openOnPC(agent) {
+  const link=state.link;
+  if(!link?.paired || state.mode!=='live' || Date.now()-state.received>12000){
+    notify('Reconnect to open a chat');return;
+  }
+  if(link.pending){notify('Waiting for your PC');return}
+  if(!/^[a-f0-9]{24}$/.test(agent.id) || !visibleAgents().some(a=>a.id===agent.id && a.open===agent.open)){
+    notify('This chat is no longer available');return;
+  }
+  if(drawer.open)drawer.close();
+  link.pending=agent.id;
+  link.timeout=setTimeout(()=>{
+    if(state.link===link && link.pending){
+      link.pending=null;
+      notify('No confirmation from PC');
+    }
+  },6000);
+  notify(agent.open==='parent'?'Opening parent chat…':'Opening on PC…');
+  link.send('OPEN '+agent.id).catch(()=>{
+    if(state.link===link)fail(link,'Could not send request');
+  });
+}
+function ack(link,line){
+  const result=/^OPENED ([a-f0-9]{24}) (sent|missing|busy|failed)$/.exec(line);
+  if(!result || result[1]!==link.pending)return;
+  clearTimeout(link.timeout);
+  link.pending=null;
+  const status={sent:'Sent to PC',missing:'Chat no longer available',busy:'Wait a moment and tap again',failed:'PC could not open this chat'};
+  notify(status[result[2]]);
+}
+function actionLabel(a){
+  return a.open==='parent'?'Open parent chat on PC':'Open chat on PC';
+}
+function showDetails(project,provider){
+  state.selection={project,provider};
+  $('prefs').hidden=true;
+  $('details').hidden=false;
+  updateDetails();
+  drawer.showModal();
+}
 function cell(project,provider,agents,compact){
   if(!agents.length) return node('div','slot','·');
   const counts=totals(agents);
   const active=priority.filter(s=>counts[s]);
   const focused=state.filter && counts[state.filter] ? state.filter : active[0];
-  const label=active.map(s=>counts[s]+' '+names[s].toLowerCase()).join(', ');
-  const btn=node('button','tile '+focused);
-  btn.dataset.key=JSON.stringify([project,provider]);
-  btn.classList.toggle('dim',Boolean(state.filter && !counts[state.filter]));
+  const tile=node('div','tile '+focused);
+  tile.classList.toggle('dim',Boolean(state.filter && !counts[state.filter]));
   const ordered=agents.slice().sort(agentOrder);
   const displayed=state.filter && counts[state.filter]? ordered.filter(a=>a.status===state.filter):ordered;
   const limit=compact?2:3;
   const shown=displayed.slice(0,limit);
-  btn.setAttribute('aria-label',[project,provider,label,...shown.map(a=>a.label)].join(', '));
-  if(displayed.length===1){
-    const marks=node('span','marks');
-    marks.append(lamp(focused),node('em','',names[focused]));
-    btn.append(marks,node('b','chatTitle',displayed[0].label));
-  } else {
-    btn.classList.add('stack');
-    for(const agent of shown) {
-      const row=node('span','chatRow');
+  const single=displayed.length===1;
+  const details=()=>showDetails(project,provider);
+  tile.classList.toggle('stack',!single);
+  for(const agent of shown){
+    const row=node('button',single?'oneChat':'chatRow');
+    row.dataset.key=agent.id;
+    row.setAttribute('aria-label',[agent.open?actionLabel(agent):'View details',agent.label,provider,project,names[agent.status]].join(', '));
+    row.onclick=agent.open?()=>openOnPC(agent):details;
+    if(single){
+      const marks=node('span','marks');
+      marks.append(lamp(focused),node('em','',names[focused]));
+      row.append(marks,node('b','chatTitle',agent.label));
+    }else{
       row.append(lamp(agent.status),node('span','',agent.label));
-      if(agent===shown.at(-1) && displayed.length>limit)row.append(node('b','more','+'+(displayed.length-limit)));
-      btn.append(row);
     }
+    tile.append(row);
   }
-  btn.onclick=()=>{
-    state.selection={project,provider};
-    $('prefs').hidden=true;
-    $('details').hidden=false;
-    updateDetails();
-    drawer.showModal();
-  };
-  return btn;
+  if(!single || agents.length>1 || shown[0].open){
+    const extra=displayed.length-shown.length;
+    const more=node('button','more',extra?'+'+extra:'…');
+    more.title='View all chats in '+project+' · '+provider;
+    more.setAttribute('aria-label',more.title);
+    more.dataset.key=JSON.stringify([project,provider]);
+    more.onclick=details;
+    tile.append(more);
+  }
+  return tile;
 }
 function agentOrder(a,b){
   return priority.indexOf(a.status)-priority.indexOf(b.status)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id);
@@ -147,13 +190,13 @@ function render(force=false) {
   $('summary').textContent=projects.length+' project'+(projects.length===1?'':'s')+' · '+agents.length+' agent'+(agents.length===1?'':'s');
   const failed=snap.providers.filter(p=>!p.ok).map(p=>p.name);
   if(state.mode==='live') warn(failed.length?'Incomplete data from '+failed.join(', '):'');
-  $('hint').textContent=state.mode==='live'?(state.filter?'Tap '+names[state.filter]+' to reset':'Updated '+new Date(snap.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})):'Last known states';
+  $('hint').textContent=state.mode==='live'?(state.filter?'Tap '+names[state.filter]+' to reset':agents.some(a=>a.open)?'Tap a chat to open on PC':'Tap a tile for details'):'Last known states';
   if(drawer.open)updateDetails();
   const swapped=portrait.matches,compact=$('compact').checked;
   const columns=swapped?providers:projects, rows=swapped?projects:providers;
   const min=compact?(swapped?94:78):116;
   // Keep tap targets and keyboard focus intact across unchanged polls.
-  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label,a.kind]).sort()]);
+  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label,a.kind,a.open]).sort()]);
   if(layout===lastLayout&&!force)return;
   lastLayout=layout;
   const focus=document.activeElement?.dataset.key;
@@ -165,14 +208,13 @@ function render(force=false) {
     const empty=node('div','empty');
     empty.append(node('b','',snap.agents.length?'No matching sessions':'No recent sessions'),
       node('span','',snap.agents.length?'Check the filters in Display.':failed.length?'Open Display to check the sources.':'Start a task on your PC. Relay checks every three seconds.'));
-    if(clean)empty.prepend(showButton());
     board.replaceChildren(empty);
     return;
   }
   board.style.setProperty('--cols',columns.length);
   board.style.setProperty('--rows',rows.length);
   board.style.setProperty('--min',min+'px');
-  const corner=clean?showButton():node('div','corner',swapped?'Project':'Tool');
+  const corner=node('div','corner',swapped?'Project':'Tool');
   grid.append(corner);
   for(const col of columns) {
     const header=node('div','col');
@@ -228,16 +270,24 @@ function updateDetails() {
   $('eyebrow').textContent=provider+' · '+(state.mode==='live'?'Live':'Last known states');
   $('drawerTitle').textContent=project;
   const items=matches.map(a=>{
-    const row=node('div','listItem'), text=node('div','text');
+    const row=node(a.open?'button':'div','listItem'), text=node('div','text');
     const kind=kindNames[a.kind];
     text.append(node('b','',a.label),node('small','',kind?kind+' · '+a.activity:a.activity));
     const status=node('aside',a.status,names[a.status]);
     status.append(node('time','',elapsed(a)));
+    if(a.open){
+      row.disabled=state.mode!=='live';
+      row.dataset.key=a.id;
+      row.onclick=()=>openOnPC(a);
+      text.append(node('small','openHint',actionLabel(a)+' ↗'));
+    }
     row.append(lamp(a.status),text,status);
     return row;
   });
   if(!items.length) items.push(node('p','','No sessions remain in this cell.'));
+  const focus=document.activeElement?.dataset.key;
   $('details').replaceChildren(...items);
+  if(focus)items.find(row=>row.dataset.key===focus)?.focus({preventScroll:true});
 }
 $('settings').onclick=()=>{
   state.selection=null;
@@ -277,21 +327,28 @@ for(const key of prefs){
     render(true);
   };
 }
-let clean=false;
-function setToolbar(hidden){
-  clean=hidden;
-  document.body.classList.toggle('clean',hidden && !!state.snapshot);
-  state.filter='';
-  try{localStorage.setItem('relay.grid.clean',hidden)}catch{}
-  render(true);
+const full=$('fullscreen');
+function updateFullscreen(){
+  const active=!!document.fullscreenElement;
+  full.hidden=device.installed && !active;
+  full.title=active?'Exit full screen':'Hide browser toolbar';
+  full.setAttribute('aria-label',full.title);
+  full.setAttribute('aria-pressed',String(active));
 }
-function showButton(){
-  const btn=node('button','corner restore','Toolbar');
-  btn.setAttribute('aria-label','Show toolbar');
-  btn.onclick=()=>{setToolbar(false);$('hide').focus({preventScroll:true})};
-  return btn;
-}
-$('hide').onclick=()=>{setToolbar(true);board.querySelector('.restore')?.focus({preventScroll:true})};
+full.onclick=async()=>{
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    if(document.fullscreenEnabled && document.documentElement.requestFullscreen){
+      await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      return;
+    }
+  }catch{}
+  // Safari for iPhone keeps this command in its own Page Menu.
+  $('browserHelp').showModal();
+};
+document.addEventListener('fullscreenchange',updateFullscreen);
+$('closeHelp').onclick=()=>$('browserHelp').close();
+updateFullscreen();
 const scale=$('scale');
 function resizeUI(){
   const size=scale.valueAsNumber;
@@ -301,7 +358,6 @@ function resizeUI(){
   try{localStorage.setItem('relay.grid.scale',size)}catch{}
 }
 try{
-  clean=localStorage.getItem('relay.grid.clean')==='true';
   scale.value=localStorage.getItem('relay.grid.scale')||'100';
 }catch{}
 scale.oninput=resizeUI;
@@ -352,6 +408,7 @@ function closeLink(){
   const link=state.link;
   state.link=null;
   clearTimeout(link?.watchdog);
+  clearTimeout(link?.timeout);
   try{link?.transport?.close()}catch{}
 }
 function fail(link,reason) {
@@ -395,6 +452,7 @@ async function data(link,line) {
     }
     return;
   }
+  if(line.startsWith('OPENED ')){ack(link,line);return}
   watch(link,13000);
   state.received=Date.now();
   if(line==='STALE') {
@@ -409,8 +467,7 @@ async function data(link,line) {
   state.snapshot=snap;
   mode('live','Live');
   $('pair').hidden=true;
-  $('hide').hidden=board.hidden=$('filters').hidden=false;
-  document.body.classList.toggle('clean',clean);
+  board.hidden=$('filters').hidden=false;
   render();
 }
 async function connect(){
@@ -469,9 +526,8 @@ $('disconnect').onclick=async()=>{
   if(installed){
     // Ignore a saved Home Screen launch fragment after an explicit reset.
     try{await device.record({forgotten:true})}catch{
-      document.body.classList.remove('clean');
       board.replaceChildren();
-      board.hidden=$('hide').hidden=$('filters').hidden=true;
+      board.hidden=$('filters').hidden=true;
       $('pair').hidden=false;
       mode('offline','Offline');
       message('Screen disconnected','Clear Relay website data or revoke devices on the PC to remove the saved pairing.');

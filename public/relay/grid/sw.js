@@ -1,9 +1,9 @@
 'use strict';
 // The app can still open on Wi-Fi without internet after a successful install.
 // Cache only fixed, public assets. Never store a navigation URL or agent data.
-const cacheName='relay-grid-static-v3';
+const cacheName='relay-grid-static-v4';
 const home=new URL('./',self.location).href;
-const files=['?v=3','grid.css?v=3','device.js?v=3','grid.js?v=3','manifest.webmanifest',
+const files=['?v=4','grid.css?v=4','device.js?v=4','grid.js?v=4','manifest.webmanifest',
   'relay-180.png','relay-192.png','relay-512.png'].map(path=>new URL(path,home).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));
