@@ -7,13 +7,13 @@ let initial = location.hash.slice(1);
 const names = {working:'Working',waiting:'Waiting',done:'Done',idle:'Idle',error:'Failed'};
 const priority = ['error','waiting','working','done','idle'];
 const paths = {
-  working:'M8 5.5 17.5 12 8 18.5Z',waiting:'M9 6.5v11M15 6.5v11',
+  working:'M8 5.5 17.5 12 8 18.5Z',waiting:'M7.4 8a4.6 4.2 0 1 1 7.25 3.4C13 12.45 12 13 12 15m0 4v.15',
   done:'m5.4 12.3 4.5 4.5L18.8 7.4',idle:'M7 12h10',error:'M12 5.5v8m0 4.5v.1',
   Codex:'m5 6 6 6-6 6m8-1h6',Claude:'M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18'
 };
 const portrait = matchMedia('(max-width:585px),(orientation:portrait)');
 const state = {snapshot:null,projects:[],filter:'',selection:null,link:null,received:0,mode:'offline'};
-const prefs = ['recent','idle','compact','subagents','background'];
+const prefs = ['recent','idle','compact','subagents','background','effects'];
 const kindNames = {subagent:'Subagent',background:'Background'};
 let wake = null, wantWake = false, toastTimeout;
 const node = (tag,cls,text) => {
@@ -146,7 +146,8 @@ function cell(project,provider,agents,compact){
     row.onclick=agent.open?()=>openOnPC(agent):details;
     if(single){
       const marks=node('span','marks');
-      marks.append(lamp(focused),node('em','',names[focused]));
+      const waiting=agent.activity==='Needs approval'?'Approval':'Needs input';
+      marks.append(lamp(focused),node('em','',focused==='waiting'?waiting:names[focused]));
       row.append(marks,node('b','chatTitle',agent.label));
     }else{
       row.append(lamp(agent.status),node('span','',agent.label));
@@ -196,7 +197,7 @@ function render(force=false) {
   const columns=swapped?providers:projects, rows=swapped?projects:providers;
   const min=compact?(swapped?94:78):116;
   // Keep tap targets and keyboard focus intact across unchanged polls.
-  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label,a.kind,a.open]).sort()]);
+  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label,a.kind,a.open,a.activity==='Needs approval']).sort()]);
   if(layout===lastLayout&&!force)return;
   lastLayout=layout;
   const focus=document.activeElement?.dataset.key;
@@ -275,9 +276,9 @@ function updateDetails() {
     text.append(node('b','',a.label),node('small','',kind?kind+' · '+a.activity:a.activity));
     const status=node('aside',a.status,names[a.status]);
     status.append(node('time','',elapsed(a)));
+    row.dataset.key=a.id;
     if(a.open){
       row.disabled=state.mode!=='live';
-      row.dataset.key=a.id;
       row.onclick=()=>openOnPC(a);
       text.append(node('small','openHint',actionLabel(a)+' ↗'));
     }
@@ -298,6 +299,8 @@ $('settings').onclick=()=>{
 };
 $('close').onclick=()=>drawer.close();
 drawer.addEventListener('close',()=>{
+  $('samples').hidden=true;
+  $('samples').replaceChildren();
   $('manual').value='';
   $('manual').hidden=$('copyStatus').hidden=true;
 });
@@ -324,9 +327,33 @@ for(const key of prefs){
   try {const value=localStorage.getItem('relay.grid.'+key);if(value!==null)$(key).checked=value==='true'}catch{}
   $(key).onchange=()=>{
     try{localStorage.setItem('relay.grid.'+key,$(key).checked)}catch{}
+    if(key==='effects')syncEffects();
     render(true);
   };
 }
+function syncEffects(){
+  const reduced=statusEffects.reduced.matches;
+  $('reduced').hidden=!reduced;
+  $('effects').disabled=reduced;
+  $('preview').disabled=reduced || !$('effects').checked;
+  document.body.classList.toggle('still',$('preview').disabled);
+  $('samples').hidden=true;
+  $('samples').replaceChildren();
+}
+syncEffects();
+statusEffects.reduced.addEventListener('change',syncEffects);
+$('preview').onclick=()=>{
+  const samples=$('samples');
+  samples.hidden=false;
+  samples.replaceChildren();
+  for(const status of ['done','waiting','error']){
+    const sample=node('div','sample '+status);
+    sample.append(lamp(status),node('b','',names[status]));
+    samples.append(sample);
+    statusEffects.play(sample,status);
+  }
+  samples.scrollIntoView({block:'nearest'});
+};
 const full=$('fullscreen');
 const isIPhone=/\biPhone\b/i.test(navigator.userAgent) || navigator.platform==='iPhone';
 function updateFullscreen(){
@@ -464,11 +491,16 @@ async function data(link,line) {
   const snap=JSON.parse(line);
   if(snap.type!=='snapshot'||!Array.isArray(snap.agents)||!Array.isArray(snap.providers))throw new Error('Unexpected data');
   attempt=0;
+  const previous=state.mode==='live' && link.baselined ? state.snapshot : null;
+  link.baselined=!document.hidden;
   state.snapshot=snap;
   mode('live','Live');
   $('pair').hidden=true;
   board.hidden=$('filters').hidden=false;
   render();
+  if(previous && (!drawer.open || state.selection)){
+    statusEffects.update(previous,snap,visibleAgents(),drawer.open?$('details'):board,filterButtons);
+  }
 }
 async function connect(){
   if(!code||state.link||document.hidden)return;
@@ -512,7 +544,10 @@ async function connect(){
 function retryNow(){if(!state.link&&code){attempt=0;connect()}}
 $('retry').onclick=$('alert').onclick=retryNow;
 function resume(){
-  if(document.hidden)return;
+  if(document.hidden){
+    if(state.link)state.link.baselined=false;
+    return;
+  }
   if(state.link && Date.now()-Math.max(state.link.started,state.received)>12000)closeLink();
   retryNow();
   keepAwake();

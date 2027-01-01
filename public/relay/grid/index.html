@@ -14,9 +14,10 @@
 <link rel="icon" href="./relay-192.png">
 <link rel="apple-touch-icon" href="./relay-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./grid.css?v=4">
+<link rel="stylesheet" href="./grid.css?v=6">
 <script src="./device.js?v=4" defer></script>
-<script src="./grid.js?v=5" defer></script>
+<script src="./effects.js?v=6" defer></script>
+<script src="./grid.js?v=6" defer></script>
 </head>
 <body>
 <main>
@@ -86,6 +87,13 @@
     <label><span>Show recent completions</span><input type="checkbox" id="recent" checked></label>
     <label><span>Show idle sessions</span><input type="checkbox" id="idle" checked></label>
     <label><span>Compact tiles</span><input type="checkbox" id="compact"></label>
+    <div class="effectOptions">
+      <span id="effectLabel">Status effects</span>
+      <button id="preview" aria-controls="samples" aria-label="Preview status effects">Preview</button>
+      <input type="checkbox" id="effects" aria-labelledby="effectLabel" checked>
+    </div>
+    <div id="samples" aria-label="Status effects preview" hidden></div>
+    <p id="reduced" hidden>Reduce Motion is on. Status icons stay visible without animation.</p>
     <h3>Home Screen</h3>
     <p id="memory" role="status"></p>
     <div id="handoff" hidden>
