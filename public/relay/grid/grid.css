@@ -64,9 +64,21 @@ nav{gap:2px;margin:auto;justify-content:center;flex:1}
 .more{font:600 13px var(--mono);color:var(--text)}
 .tile em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--hue);font:600 clamp(12px,1.64vw,16px)/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .tile.dim{opacity:.28}
+.chatTitle{font-size:clamp(13px,1.65vw,17px);line-height:1.22;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+.tile .marks .lamp{height:clamp(18px,2.6vw,27px)}
+.tile.stack{align-items:stretch;gap:7px;padding:8px clamp(7px,1.2vw,15px)}
+.chatRow{display:flex;align-items:center;gap:7px;line-height:1.22;font-size:clamp(13px,1.55vw,16px);font-weight:550;text-align:left}
+.chatRow span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.tile .chatRow .lamp{height:17px}
+.more{font-size:11px;color:var(--quiet)}
+#manual{width:100%;height:40px;margin-top:8px;padding:4px;font:13px var(--mono);border:1px solid var(--edge);border-radius:8px}
 #board.compact .tile{gap:5px;border-radius:11px}
 #board.compact .lamp{height:22px}
 #board.compact .tile em{font-size:11px}
+#board.compact .tile{padding:5px}
+#board.compact .chatTitle{font-size:12px}
+#board.compact .chatRow{gap:4px;font-size:12px}
+#board.compact .tile .lamp{height:15px}
 #board.compact .row{gap:4px;font-size:13px}
 #board.compact .glyph{width:25px;height:25px}
 #board.compact .col{font-size:12px}
@@ -98,6 +110,9 @@ h3{margin:20px 0 6px}
 #prefs p{font-size:13px}
 .listItem{padding:12px 0}
 .listItem .lamp{height:27px}
+.listItem .text{min-width:0}
+.listItem aside{flex:none}
+.listItem .text b{font-weight:600}
 .text{flex:1}
 .text small{display:block;color:var(--quiet);font-size:13px;margin-top:2px}
 .listItem aside{color:var(--hue);text-align:right;font-size:13px}
@@ -127,6 +142,8 @@ h3{margin:20px 0 6px}
  #board{grid-template-rows:36px repeat(var(--rows),minmax(76px,1fr));gap:5px}
  #board.compact{grid-template-rows:34px repeat(var(--rows),minmax(60px,1fr))}
  .tile{gap:7px;border-radius:13px}.row{gap:4px}
+ .tile.stack{gap:5px;padding-block:6px}
+ .tile .marks .lamp{height:19px}
  footer{min-height:19px;padding-top:6px;font-size:10px}
 }
 @media(max-height:300px){footer{display:none}}

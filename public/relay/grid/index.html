@@ -9,8 +9,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:">
 <title>Relay · Agent grid</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./grid.css">
-<script src="./grid.js" defer></script>
+<link rel="stylesheet" href="./grid.css?v=2">
+<script src="./grid.js?v=2" defer></script>
 </head>
 <body>
 <main>
@@ -35,7 +35,7 @@
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M8 23V11q0-3 3-3h12m30 0h12q3 0 3 3v12M8 53v12q0 3 3 3h12m30 0h12q3 0 3-3V53"/><g stroke-width="2"><rect x="20" y="20" width="13" height="13" rx="2"/><rect x="43" y="20" width="13" height="13" rx="2"/><rect x="20" y="43" width="13" height="13" rx="2"/><path d="M43 43h6v6h7v7H43v-4m13-9h1"/></g></svg>
     <div>
       <h1 id="heading">Scan your PC’s QR code</h1>
-      <p id="instruction">Start Relay on your PC and open Pair.png. Scan it with your phone while both devices are on the same local network.</p>
+      <p id="instruction">Scan Pair.png with your iPhone Camera. If the scanner opened Safari without pairing, copy the private link from Relay’s display settings in the scanner and paste it into Safari.</p>
       <button id="retry" class="primary" hidden>Reconnect</button>
     </div>
   </section>
@@ -55,6 +55,13 @@
     <label><span>Show recent completions</span><input type="checkbox" id="recent" checked></label>
     <label><span>Show idle sessions</span><input type="checkbox" id="idle" checked></label>
     <label><span>Compact tiles</span><input type="checkbox" id="compact"></label>
+    <div id="handoff" hidden>
+      <h3>Open on this phone</h3>
+      <p>Use Open in Safari in the scanner, or copy the link below and paste it into Safari. Keep it private. Anyone on your network with the link can see chat titles until Relay stops.</p>
+      <button id="copy" class="secondary">Copy private link</button>
+      <input id="manual" readonly aria-label="Private pairing link" hidden>
+      <p id="copyStatus" role="status" hidden></p>
+    </div>
     <h3>Sources</h3>
     <div id="sources"></div>
     <p id="freshness"></p>

@@ -1,8 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const board = $('board'), drawer = $('drawer');
-const initial = location.hash.slice(1);
-if (initial) history.replaceState(null,'',location.pathname);
+// The iPhone Code Scanner can pass the current URL into a separate Safari
+// context. Keep the fragment during the handoff. Never put it in the query.
+let initial = location.hash.slice(1);
 const names = {working:'Working',waiting:'Waiting',done:'Done',idle:'Idle',error:'Failed'};
 const priority = ['error','waiting','working','done','idle'];
 const paths = {
@@ -82,7 +83,7 @@ function visibleAgents() {
   return state.snapshot.agents.filter(a=>(a.status!=='done'||$('recent').checked) &&
     (a.status!=='idle'||$('idle').checked));
 }
-function cell(project,provider,agents,maxDots){
+function cell(project,provider,agents,compact){
   if(!agents.length) return node('div','slot','·');
   const counts=totals(agents);
   const active=priority.filter(s=>counts[s]);
@@ -90,17 +91,25 @@ function cell(project,provider,agents,maxDots){
   const label=active.map(s=>counts[s]+' '+names[s].toLowerCase()).join(', ');
   const btn=node('button','tile '+focused);
   btn.dataset.key=JSON.stringify([project,provider]);
-  btn.setAttribute('aria-label',project+', '+provider+', '+label);
   btn.classList.toggle('dim',Boolean(state.filter && !counts[state.filter]));
-  const marks=node('span','marks');
-  const ordered=agents.slice().sort((a,b)=>priority.indexOf(a.status)-priority.indexOf(b.status)||a.id.localeCompare(b.id));
+  const ordered=agents.slice().sort(agentOrder);
   const displayed=state.filter && counts[state.filter]? ordered.filter(a=>a.status===state.filter):ordered;
-  const limit=displayed.length>maxDots?Math.max(1,maxDots-1):maxDots;
-  for(const a of displayed.slice(0,limit)) marks.append(lamp(a.status));
-  if(displayed.length>limit) marks.append(node('span','more','+'+(displayed.length-limit)));
-  const short = counts[focused]===agents.length && agents.length===1 ? names[focused] :
-                counts[focused]+' '+names[focused].toLowerCase();
-  btn.append(marks,node('em','',short));
+  const limit=compact?2:3;
+  const shown=displayed.slice(0,limit);
+  btn.setAttribute('aria-label',[project,provider,label,...shown.map(a=>a.label)].join(', '));
+  if(displayed.length===1){
+    const marks=node('span','marks');
+    marks.append(lamp(focused),node('em','',names[focused]));
+    btn.append(marks,node('b','chatTitle',displayed[0].label));
+  } else {
+    btn.classList.add('stack');
+    for(const agent of shown) {
+      const row=node('span','chatRow');
+      row.append(lamp(agent.status),node('span','',agent.label));
+      if(agent===shown.at(-1) && displayed.length>limit)row.append(node('b','more','+'+(displayed.length-limit)));
+      btn.append(row);
+    }
+  }
   btn.onclick=()=>{
     state.selection={project,provider};
     $('prefs').hidden=true;
@@ -109,6 +118,9 @@ function cell(project,provider,agents,maxDots){
     drawer.showModal();
   };
   return btn;
+}
+function agentOrder(a,b){
+  return priority.indexOf(a.status)-priority.indexOf(b.status)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id);
 }
 let lastLayout='';
 function render(force=false) {
@@ -138,10 +150,8 @@ function render(force=false) {
   const swapped=portrait.matches,compact=$('compact').checked;
   const columns=swapped?providers:projects, rows=swapped?projects:providers;
   const min=compact?(swapped?94:78):116;
-  const width=Math.max(min,(board.clientWidth-parseFloat(getComputedStyle(document.documentElement).fontSize)*7)/Math.max(1,columns.length)-7);
-  const maxDots=Math.min(8,Math.max(2,Math.floor((width-14)/(compact?27:Math.min(51,Math.max(31,window.innerWidth*.039))))));
   // Keep tap targets and keyboard focus intact across unchanged polls.
-  const layout=JSON.stringify([projects,providers,swapped,compact,maxDots,state.filter,agents.map(a=>[a.id,a.status]).sort()]);
+  const layout=JSON.stringify([projects,providers,swapped,compact,state.filter,agents.map(a=>[a.id,a.status,a.label]).sort()]);
   if(layout===lastLayout&&!force)return;
   lastLayout=layout;
   const focus=document.activeElement?.dataset.key;
@@ -181,7 +191,7 @@ function render(force=false) {
     grid.append(head);
     for (const col of columns) {
       const project=swapped?row:col,provider=swapped?col:row;
-      grid.append(cell(project,provider,groups.get(JSON.stringify([project,provider]))||[],maxDots));
+      grid.append(cell(project,provider,groups.get(JSON.stringify([project,provider]))||[],compact));
     }
   }
   board.replaceChildren(grid);
@@ -203,11 +213,12 @@ function updateDetails() {
     $('sources').replaceChildren(...lines);
     $('freshness').textContent=snap?'Last update '+new Date(snap.time).toLocaleTimeString()+' · '+(state.mode==='live'?'Live':'Offline'):'Waiting for your PC.';
     $('disconnect').hidden=!code;
+    $('handoff').hidden=!code;
     return;
   }
   const {project,provider}=state.selection;
   const matches=visibleAgents().filter(a=>a.provider===provider && a.project===project);
-  matches.sort((a,b)=>priority.indexOf(a.status)-priority.indexOf(b.status)||a.id.localeCompare(b.id));
+  matches.sort(agentOrder);
   $('eyebrow').textContent=provider+' · '+(state.mode==='live'?'Live':'Last known states');
   $('drawerTitle').textContent=project;
   const items=matches.map(a=>{
@@ -229,6 +240,24 @@ $('settings').onclick=()=>{
   drawer.showModal();
 };
 $('close').onclick=()=>drawer.close();
+drawer.addEventListener('close',()=>{
+  $('manual').value='';
+  $('manual').hidden=$('copyStatus').hidden=true;
+});
+$('copy').onclick=async()=>{
+  if(!code)return;
+  const privateLink=location.origin+location.pathname+location.search+'#'+initial;
+  try{
+    await navigator.clipboard.writeText(privateLink);
+    $('copyStatus').textContent='Copied. Paste into Safari’s address bar.';
+  }catch{
+    $('manual').value=privateLink;
+    $('manual').hidden=false;
+    $('manual').select();
+    $('copyStatus').textContent='Copy the selected link and paste it into Safari.';
+  }
+  $('copyStatus').hidden=false;
+};
 drawer.addEventListener('click',event=>{
   if(event.target!==drawer)return;
   const b=drawer.getBoundingClientRect();
@@ -380,9 +409,16 @@ document.addEventListener('visibilitychange',()=>{
   keepAwake();
 });
 $('disconnect').onclick=()=>{
-  closeLink();code=null;state.snapshot=null;wantWake=false;wake?.release();
-  location.replace(location.pathname);
+  closeLink();code=null;initial='';state.snapshot=null;wantWake=false;wake?.release();
+  history.replaceState(null,'',location.pathname+location.search);
+  location.reload();
 };
+// Safari may reuse an existing grid tab. A fragment-only navigation doesn't
+// re-run the page, so restart with the new URL and discard the previous state.
+window.addEventListener('hashchange',()=>{
+  if(location.hash.slice(1)!==initial)location.reload();
+});
+if(initial&&!code)history.replaceState(null,'',location.pathname+location.search);
 if(!window.isSecureContext||!window.WebTransport){
   message('WebTransport required','Open the QR link in Safari on iOS 26.4 or later, or a browser with compatible WebTransport support.');
 } else if(initial&&!code) {
