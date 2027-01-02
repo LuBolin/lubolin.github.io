@@ -3,9 +3,9 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// Reorder these lists to change the order on the My Projects page.
+// Reorder these lists to change the order on the My Projects page. The first section is the default tab.
+// Page transitions are off because they break the #tools tab when the visitor goes Back to this page.
 const sections = [
-  { title: 'Tools', ids: ['salary-package-comparer', 'phone-mouse', 'digest'] },
   {
     title: 'Games',
     ids: [
@@ -27,6 +27,7 @@ const sections = [
       'running-man',
     ],
   },
+  { title: 'Tools', ids: ['salary-package-comparer', 'phone-mouse', 'digest', 'relay'] },
 ];
 const allProjects = await getCollection('projects');
 const projectById = new Map(allProjects.map((project) => [project.id, project]));
@@ -36,13 +37,18 @@ if (new Set(projectIds).size !== projectIds.length || projectIds.some((id) => !p
 }
 ---
 
-<BaseLayout title="Projects" description="Games and other projects made by Bloin.">
+<BaseLayout title="Projects" description="Games and other projects made by Bloin." pageTransitions={false}>
   <div class="page-shell">
-    <h1 class="page-heading">My Projects</h1>
+    <div class="project-title-row">
+      <h1 class="page-heading">My Projects</h1>
+      <nav class="project-tabs" aria-label="Project type">
+        {sections.map(({ title, ids }) => <a href={`#${title.toLowerCase()}`}>{title} <small>{ids.length}</small></a>)}
+      </nav>
+    </div>
     <p class="page-lede">Games, jam entries, school projects, and other projects.</p>
     {sections.map((section, sectionIndex) => (
-      <section class="project-section" aria-labelledby={`projects-${section.title.toLowerCase()}`}>
-        <h2 class="project-section__title" id={`projects-${section.title.toLowerCase()}`}>{section.title}</h2>
+      <section class="project-section" id={section.title.toLowerCase()} aria-label={section.title}>
+        <h2 class="sr-only">{section.title}</h2>
         <div class="card-grid">
           {section.ids.map((id) => projectById.get(id)!).map(({ data }, index) => (
             <div class="project-card ridge-card flex min-w-0 flex-col">

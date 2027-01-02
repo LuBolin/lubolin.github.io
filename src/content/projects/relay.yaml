@@ -1,0 +1,10 @@
+title: Relay
+url: /relay/
+image: ../../assets/images/projects/relay.jpg
+imageAlt: Relay page showing a phone with a grid of Codex and Claude agent tasks
+tags: [Tool, AI, Windows]
+description:
+  - Watch your Codex and Claude Code sessions from your phone.
+  - See which agents are working, waiting or done.
+  - Tap a supported chat to open it on your PC.
+context: Windows app that pairs by QR code over your local network. No account needed.
