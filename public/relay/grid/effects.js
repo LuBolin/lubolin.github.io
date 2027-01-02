@@ -9,12 +9,16 @@ const statusEffects=(()=>{
     // Compare consecutive live snapshots by identity. A layout change, a
     // missing reader or a fresh connection must never replay old outcomes.
     if(!before || snap.time<=before.time || snap.time-before.time>12000)return [];
-    const old=new Map(before.agents.map(a=>[a.id,a.status]));
+    const old=new Map(before.agents.map(a=>[a.id,a]));
     const healthy=new Set(before.providers.filter(p=>p.ok).map(p=>p.name));
     for(const p of snap.providers)if(!p.ok)healthy.delete(p.name);
     return visible.filter(a=>{
       if(!events.includes(a.status) || !healthy.has(a.provider))return false;
-      if(old.has(a.id))return old.get(a.id)!==a.status;
+      const prev=old.get(a.id);
+      if(prev){
+        if(a.status==='done' && prev.status==='idle' && prev.updatedAt===a.updatedAt)return false;
+        return prev.status!==a.status;
+      }
       // Also catch a short job first reported between two polls.
       return a.updatedAt>before.time && a.updatedAt<=snap.time;
     }).sort((a,b)=>events.indexOf(a.status)-events.indexOf(b.status));

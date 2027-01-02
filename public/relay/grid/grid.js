@@ -12,7 +12,7 @@ const paths = {
   Codex:'m5 6 6 6-6 6m8-1h6',Claude:'M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18'
 };
 const portrait = matchMedia('(max-width:585px),(orientation:portrait)');
-const state = {snapshot:null,projects:[],filter:'',selection:null,link:null,received:0,mode:'offline'};
+const state = {snapshot:null,raw:null,projects:[],filter:'',selection:null,link:null,received:0,mode:'offline'};
 const prefs = ['recent','idle','compact','subagents','background','effects'];
 const kindNames = {subagent:'Subagent',background:'Background'};
 let wake = null, wantWake = false, toastTimeout;
@@ -204,6 +204,7 @@ function render(force=false) {
   const restore={x:board.scrollLeft,y:board.scrollTop};
   const grid=document.createDocumentFragment();
   board.classList.toggle('compact',compact);
+  board.classList.toggle('fourTools',!swapped && rows.length>=4);
   board.dataset.empty=String(!agents.length);
   if(!agents.length) {
     const empty=node('div','empty');
@@ -243,7 +244,17 @@ function render(force=false) {
   board.replaceChildren(grid);
   board.scrollLeft=restore.x;
   board.scrollTop=restore.y;
-  if(focus)Array.from(board.querySelectorAll('button')).find(b=>b.dataset.key===focus)?.focus({preventScroll:true});
+  if(focus && !drawer.open)Array.from(board.querySelectorAll('button')).find(b=>b.dataset.key===focus)?.focus({preventScroll:true});
+}
+function toggleSeen(a){
+  if(!state.link?.paired || state.mode!=='live' || Date.now()-state.received>12000){
+    notify('Reconnect to update this reply');return;
+  }
+  if(!seenReplies.toggle(state.raw,a)){
+    notify('This reply has changed');return;
+  }
+  state.snapshot=seenReplies.display(state.raw);
+  render();
 }
 function updateDetails() {
   const snap=state.snapshot;
@@ -283,12 +294,23 @@ function updateDetails() {
       text.append(node('small','openHint',actionLabel(a)+' ↗'));
     }
     row.append(lamp(a.status),text,status);
-    return row;
+    const entry=node('div','entry');
+    entry.append(row);
+    if(a.completion){
+      const btn=node('button','markSeen',a.seen?'Undo':'Mark seen');
+      btn.dataset.key='seen-'+a.id;
+      btn.disabled=state.mode!=='live';
+      btn.setAttribute('aria-label',(a.seen?'Undo mark seen':'Mark seen')+' on this screen, '+a.label);
+      btn.onclick=()=>toggleSeen(a);
+      entry.append(btn);
+    }
+    return entry;
   });
   if(!items.length) items.push(node('p','','No sessions remain in this cell.'));
+  if(matches.some(a=>a.completion))items.push(node('p','seenNote','Mark seen changes Done to Idle on this screen only.'));
   const focus=document.activeElement?.dataset.key;
   $('details').replaceChildren(...items);
-  if(focus)items.find(row=>row.dataset.key===focus)?.focus({preventScroll:true});
+  if(focus)Array.from($('details').querySelectorAll('button')).find(b=>b.dataset.key===focus)?.focus({preventScroll:true});
 }
 $('settings').onclick=()=>{
   state.selection=null;
@@ -490,16 +512,19 @@ async function data(link,line) {
   }
   const snap=JSON.parse(line);
   if(snap.type!=='snapshot'||!Array.isArray(snap.agents)||!Array.isArray(snap.providers))throw new Error('Unexpected data');
+  await seenReplies.prepare(snap,code.publicKey||code.pins[0]);
+  if(state.link!==link)return;
   attempt=0;
   const previous=state.mode==='live' && link.baselined ? state.snapshot : null;
   link.baselined=!document.hidden;
-  state.snapshot=snap;
+  state.snapshot=seenReplies.display(snap,state.raw);
+  state.raw=snap;
   mode('live','Live');
   $('pair').hidden=true;
   board.hidden=$('filters').hidden=false;
   render();
   if(previous && (!drawer.open || state.selection)){
-    statusEffects.update(previous,snap,visibleAgents(),drawer.open?$('details'):board,filterButtons);
+    statusEffects.update(previous,state.snapshot,visibleAgents(),drawer.open?$('details'):board,filterButtons);
   }
 }
 async function connect(){
@@ -556,7 +581,7 @@ window.addEventListener('online',resume);
 window.addEventListener('pageshow',resume);
 document.addEventListener('visibilitychange',resume);
 $('disconnect').onclick=async()=>{
-  closeLink();code=null;initial='';state.snapshot=null;wantWake=false;wake?.release();
+  closeLink();code=null;initial='';state.snapshot=state.raw=null;seenReplies.clear();wantWake=false;wake?.release();
   history.replaceState(null,'',location.pathname+location.search);
   if(installed){
     // Ignore a saved Home Screen launch fragment after an explicit reset.

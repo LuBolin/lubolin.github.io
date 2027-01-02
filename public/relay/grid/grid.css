@@ -100,7 +100,11 @@ h2{font-size:22px;line-height:1.2;letter-spacing:-.55px;margin-top:4px}
 #close{flex:none}
 #details,#prefs{padding:5px 21px 18px}
 label,.source,.listItem{justify-content:space-between;min-height:48px;gap:12px}
-label:not(:last-child),.listItem+.listItem{border-bottom:1px solid var(--edge)}
+label:not(:last-child),.entry:has(+.entry){border-bottom:1px solid var(--edge)}
+.entry{display:flex;flex-direction:column;align-items:flex-end}
+.markSeen{min-height:44px;padding:0 16px;margin:0 0 12px;background:#25382d;color:var(--green);font-size:14px;font-weight:600}
+.markSeen:disabled{opacity:.5}
+.seenNote{font-size:13px;color:var(--quiet);margin:4px 0}
 input{width:21px;height:21px;accent-color:var(--green)}
 h3{margin:20px 0 6px}
 .source{font-size:14px;min-height:31px;overflow-wrap:anywhere}
@@ -139,6 +143,11 @@ h3{margin:20px 0 6px}
  header{min-height:44px}
  #board{grid-template-rows:36px repeat(var(--rows),minmax(76px,1fr));gap:5px}
  #board.compact{grid-template-rows:34px repeat(var(--rows),minmax(60px,1fr))}
+ #board.fourTools{grid-template-rows:30px repeat(var(--rows),minmax(60px,1fr));gap:4px}
+ #board.fourTools .oneChat{gap:3px;padding-block:2px}
+ #board.fourTools .tile .marks .lamp{height:16px}
+ #board.fourTools .chatTitle{font-size:13px}
+ #board.fourTools .glyph{width:23px;height:23px}
  .tile{gap:7px;border-radius:13px}.row{gap:4px}
  .tile.stack{gap:5px;padding-block:6px}
  .tile .marks .lamp{height:19px}

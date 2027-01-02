@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1211">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'">
-<meta name="description" content="Pair your phone with your Windows PC to watch local Codex and Claude Code sessions and open a conversation with a tap.">
+<meta name="description" content="Pair your phone with your Windows PC to follow Codex, Claude Code, Oh My Pi and DeepSeek Harness sessions.">
 <title>Relay — Your agents on your phone</title>
 <link rel="icon" href="./grid/relay-192.png">
 <link rel="stylesheet" href="./desktop.css?v=1">
@@ -33,10 +33,10 @@
     <div class="intro">
       <div class="kicker"><svg><use href="#signal"/></svg> <span id="kicker">Local network · No account</span></div>
       <h1 id="title">Your agents,<br><em>on your phone.</em></h1>
-      <p class="description" id="description">See what Codex and Claude Code are doing in real time. Tap a supported chat to open it on your PC.</p>
+      <p class="description" id="description">Follow Codex, Claude Code, omp and dsh in real time. Tap a supported chat to open it on your PC.</p>
       <div id="get">
-        <a class="cta" id="download" download="Relay.exe" href="https://github.com/LuBolin/lubolin.github.io/releases/download/relay-v1.1.0/Relay.exe"><svg><use href="#windows"/></svg>Download for Windows<svg class="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></a>
-        <p class="version">Windows 10 / 11 · x64 · v1.1.0 · <a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.1.0">Release notes</a></p>
+        <a class="cta" id="download" download="Relay.exe" href="https://github.com/LuBolin/lubolin.github.io/releases/download/relay-v1.2.0/Relay.exe"><svg><use href="#windows"/></svg>Download for Windows<svg class="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></a>
+        <p class="version">Windows 10 / 11 · x64 · v1.2.0 · <a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.2.0">Release notes</a></p>
         <p id="phoneHint" hidden>Open this page on your Windows PC first. Then scan its code with your phone’s camera.</p>
       </div>
       <div id="running" hidden>
@@ -88,10 +88,12 @@
       <details><summary>Why does Windows ask for permission?</summary><p><strong>Allow temporary access</strong> requests a Windows Firewall rule limited to Relay, the selected adapter and local subnet on UDP 4433. Windows asks for administrator approval for the firewall helper. Relay runs under your account. The rule ends when you quit Relay or the session expires.</p><p>If your PC already allows this traffic, choose <strong>Use existing settings</strong> to leave the firewall unchanged. Choose <strong>Cancel</strong> to exit.</p></details>
       <details><summary>Why can’t my phone connect?</summary><p>Allow local network access if prompted. Make sure the phone can reach the PC on the same subnet. Guest Wi-Fi, network isolation and VPNs may block this. To select a different adapter, run <code>Relay.exe -ip YOUR_LAN_IP</code> from a terminal. Only one Relay can use an address at a time.</p></details>
       <details><summary>Can I use an iPhone Home Screen icon?</summary><p>Open the scanned link in Safari and choose Share → Add to Home Screen. Leave Open as Web App on. If the app asks for pairing, copy the private link from the sliders in the paired browser tab and paste it into the app once. Reopen Relay on your PC after each session expires.</p></details>
+      <details><summary>Which tools does Relay support?</summary><p>Relay checks local Codex and Claude Code sessions. It also reads recent top-level Oh My Pi (<code>omp</code>) sessions in the default profile and DeepSeek Harness (<code>dsh</code>) sessions with compatible local checkpoints. The omp and dsh rows appear when there’s activity to show.</p><p>Codex and Claude Desktop chats with a desktop link open on the PC when tapped. For terminal sessions, omp and dsh, tap a tile for details. For Hermes, Grok or another tool, use a hook or wrapper to send status updates with the included <code>report.mjs</code> helper.</p></details>
+      <details><summary>When does Done change to Idle?</summary><p><strong>Done</strong> means there’s a completed reply to check. <strong>Idle</strong> means there’s no active work or reply to flag. Relay checks about every three seconds. It uses the latest Codex read receipt or, for Claude Desktop, a matching chat focused after the reply. Terminal sessions may have no read signal.</p><p>To clear a reply on this screen, tap <strong>…</strong> or a tile without a desktop link, then choose <strong>Mark seen</strong>. You can undo this in the same view. It leaves the desktop app unchanged. The next reply can show Done again.</p></details>
       <details><summary>What can a paired phone see and do?</summary><p>Relay sends project names, chat titles and status information directly to the paired screen. Titles may contain prompt text. A phone can ask Windows to open a listed Codex or Claude Desktop chat. Custom sources and sessions without desktop links show details only.</p><p>Someone with the QR on your network can register a screen for future sessions. To revoke all remembered devices, click the Relay icon in the system tray, choose <strong>Forget devices</strong> and confirm. Relay will quit.</p></details>
     </div>
   </section>
 </main>
-<footer class="bar wrap"><span>Relay for Windows</span><a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.1.0">Downloads &amp; checksums ↗</a></footer>
+<footer class="bar wrap"><span>Relay for Windows</span><a href="https://github.com/LuBolin/lubolin.github.io/releases/tag/relay-v1.2.0">Downloads &amp; checksums ↗</a></footer>
 </body>
 </html>

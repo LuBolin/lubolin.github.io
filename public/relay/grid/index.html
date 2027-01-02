@@ -14,10 +14,11 @@
 <link rel="icon" href="./relay-192.png">
 <link rel="apple-touch-icon" href="./relay-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./grid.css?v=6">
+<link rel="stylesheet" href="./grid.css?v=7">
 <script src="./device.js?v=4" defer></script>
-<script src="./effects.js?v=6" defer></script>
-<script src="./grid.js?v=6" defer></script>
+<script src="./effects.js?v=7" defer></script>
+<script src="./seen.js?v=7" defer></script>
+<script src="./grid.js?v=7" defer></script>
 </head>
 <body>
 <main>
@@ -105,7 +106,8 @@
     <h3>Sources</h3>
     <div id="sources"></div>
     <p id="freshness"></p>
-    <p>Codex shows open turns as working, including some approval waits. Claude Code uses its local session status. Recent replies stay for up to two hours, subagents for 15 minutes.</p>
+    <p>Done means a reply is ready. Codex read receipts and opening a matching Claude Desktop chat after the reply move it to Idle. For any tool, open the details and tap Mark seen to clear Done on this screen.</p>
+    <p>Relay checks Codex, Claude Code, Oh My Pi (omp) and DeepSeek Harness (dsh). Recent replies stay for up to two hours, subagents for 15 minutes. Some approval waits can appear as Working.</p>
     <button id="disconnect" class="secondary" hidden>Disconnect this screen</button>
   </section>
 </dialog>
